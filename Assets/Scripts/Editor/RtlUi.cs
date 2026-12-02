@@ -73,6 +73,13 @@ namespace ZingPlay.BusRush.Editor
             Debug.Log("[RtlUi] Created minimal TMP Settings asset (fallback).");
         }
 
+        [MenuItem("ZingPlay/Create Vazirmatn Font Asset")]
+        public static void CreateVazirmatnFontAsset()
+        {
+            var f = EnsureFontAsset();
+            Debug.Log("[RtlUi] Font asset created: " + (f != null ? f.name : "NULL"));
+        }
+
         public static TMP_FontAsset EnsureFontAsset()
         {
             var asset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
