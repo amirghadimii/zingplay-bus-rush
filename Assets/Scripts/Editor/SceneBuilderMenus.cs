@@ -171,7 +171,7 @@ namespace ZingPlay.BusRush.Editor
             var t = go.AddComponent<Text>();
             t.text = content; t.fontSize = size; t.color = color;
             t.alignment = TextAnchor.MiddleCenter;
-            t.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var rt = go.GetComponent<RectTransform>();
             rt.anchoredPosition = pos; rt.sizeDelta = new Vector2(w, h);
             return t;
@@ -190,7 +190,7 @@ namespace ZingPlay.BusRush.Editor
             var txt = txtGO.AddComponent<Text>();
             txt.text = label; txt.fontSize = 44; txt.color = Ink;
             txt.alignment = TextAnchor.MiddleCenter;
-            txt.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var trt = txtGO.GetComponent<RectTransform>();
             trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one;
             trt.offsetMin = Vector2.zero; trt.offsetMax = Vector2.zero;
