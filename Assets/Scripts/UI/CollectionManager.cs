@@ -26,6 +26,12 @@ namespace ZingPlay.BusRush
             return true;
         }
         public static bool OwnsDriver(int id) => PlayerPrefs.GetInt("zingplay_driver_" + id, id < 2 ? 1 : 0) == 1;
+        public static void UnlockDriver(int id)
+        {
+            if (id < 0 || id >= DriverNames.Length) return;
+            PlayerPrefs.SetInt("zingplay_driver_" + id, 1);
+            PlayerPrefs.Save();
+        }
         public static int SelectedBus() => PlayerPrefs.GetInt("zingplay_selected_bus", 0);
         public static void SelectBus(int id) { if (OwnsBus(id)) { PlayerPrefs.SetInt("zingplay_selected_bus", id); PlayerPrefs.Save(); } }
     }

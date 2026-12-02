@@ -11,6 +11,8 @@ namespace ZingPlay.BusRush
     {
         static readonly int[] Rewards = { 100, 150, 200, 250, 300, 400, 500 };
 
+        public static bool LastClaimGrantedChest { get; private set; }
+
         public static bool CanClaimToday()
         {
             string last = PlayerPrefs.GetString("zingplay_last_claim", "");
@@ -19,6 +21,7 @@ namespace ZingPlay.BusRush
 
         public static int ClaimToday()
         {
+            LastClaimGrantedChest = false;
             if (!CanClaimToday()) return 0;
             string last = PlayerPrefs.GetString("zingplay_last_claim", "");
             int streak = PlayerPrefs.GetInt("zingplay_streak", 0);
@@ -26,6 +29,11 @@ namespace ZingPlay.BusRush
             if (DateTime.TryParse(last, out var d)) consecutive = (DateTime.Now.Date - d.Date).Days == 1;
             streak = consecutive ? Mathf.Min(streak + 1, 7) : 1;
             int reward = Rewards[streak - 1];
+            if (streak == 7)
+            {
+                LastClaimGrantedChest = true;
+                reward += 200; // Day 7 chest bonus
+            }
             CoinManager.SetCoins(CoinManager.GetCoins() + reward);
             PlayerPrefs.SetInt("zingplay_streak", streak);
             PlayerPrefs.SetString("zingplay_last_claim", DateTime.Now.ToString("yyyy-MM-dd"));

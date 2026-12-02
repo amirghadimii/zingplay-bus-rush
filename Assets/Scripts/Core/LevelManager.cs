@@ -25,12 +25,13 @@ namespace ZingPlay.BusRush
 
         public static float GetSpawnIntervalForLevel(int level)
         {
-            // Faster as levels rise, floor at 0.7s.
-            return Mathf.Max(0.7f, 1.6f - level * 0.02f);
+            // Starts at 1.6s on level 1, minus 0.02s per level, floor at 0.7s.
+            return Mathf.Max(0.7f, 1.6f - Mathf.Max(0, level - 1) * 0.02f);
         }
 
         public static bool HasVIP(int level) => level >= 11;
         public static bool HasTimer(int level) => level >= 26;
+        public static float GetTimeLimitForLevel(int level) => HasTimer(level) ? 60f : 0f;
 
         public static PassengerColor[] GetColorsForLevel(int level)
         {
