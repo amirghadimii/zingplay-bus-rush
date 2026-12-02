@@ -1,0 +1,65 @@
+using UnityEngine;
+
+namespace ZingPlay.BusRush
+{
+    public enum PassengerColor { Red, Blue, Green, Yellow }
+
+    /// <summary>
+    /// One passenger in the queue. Tap = try to board the bus of the same colour.
+    /// Wrong bus = life lost. This is the whole game — keep it instant.
+    /// </summary>
+    [RequireComponent(typeof(SpriteRenderer), typeof(BoxCollider2D))]
+    public class Passenger : MonoBehaviour
+    {
+        public PassengerColor color;
+        public bool isVIP;
+
+        SpriteRenderer sr;
+
+        void Awake()
+        {
+            sr = GetComponent<SpriteRenderer>();
+        }
+
+        public void Setup(PassengerColor c, bool vip = false)
+        {
+            color = c;
+            isVIP = vip;
+            if (sr == null) sr = GetComponent<SpriteRenderer>();
+            sr.color = BusColors.ToUnityColor(c);
+            transform.localScale = vip ? Vector3.one * 1.25f : Vector3.one;
+        }
+
+        void OnMouseDown()
+        {
+            if (GameManager.Instance == null) return;
+            if (GameManager.Instance.State != GameState.Playing) return;
+            BusManager.Instance?.TryBoard(this);
+        }
+    }
+
+    public static class BusColors
+    {
+        public static Color ToUnityColor(PassengerColor c)
+        {
+            switch (c)
+            {
+                case PassengerColor.Red: return new Color(1f, 0.30f, 0.42f);      // #FF4D6D
+                case PassengerColor.Blue: return new Color(0.42f, 0.17f, 1f);     // #6C2BFF
+                case PassengerColor.Green: return new Color(0.16f, 0.75f, 0.55f);
+                default: return new Color(1f, 0.84f, 0.04f);                     // #FFD60A
+            }
+        }
+
+        public static string ToPersianName(PassengerColor c)
+        {
+            switch (c)
+            {
+                case PassengerColor.Red: return "قرمز";
+                case PassengerColor.Blue: return "آبی";
+                case PassengerColor.Green: return "سبز";
+                default: return "زرد";
+            }
+        }
+    }
+}
