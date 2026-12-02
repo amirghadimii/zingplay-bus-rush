@@ -3,6 +3,7 @@ using RTLTMPro;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TextCore.LowLevel;
 using UnityEngine.UI;
 
 namespace ZingPlay.BusRush.Editor
@@ -76,8 +77,44 @@ namespace ZingPlay.BusRush.Editor
         [MenuItem("ZingPlay/Create Vazirmatn Font Asset")]
         public static void CreateVazirmatnFontAsset()
         {
-            var f = EnsureFontAsset();
-            Debug.Log("[RtlUi] Font asset created: " + (f != null ? f.name : "NULL"));
+            Debug.Log("[RtlUi] CreateVazirmatnFontAsset START");
+            EnsureTmpSettings();
+            var font = AssetDatabase.LoadAssetAtPath<Font>(FontTtfPath);
+            if (font == null)
+                throw new System.Exception("[RtlUi] Vazirmatn TTF missing at " + FontTtfPath);
+
+            var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
+            if (existing != null)
+                AssetDatabase.DeleteAsset(FontAssetPath);
+
+            var asset = TMP_FontAsset.CreateFontAsset(
+                font, 90, 4, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, true);
+
+            const string chars =
+                "ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهیآأإؤئءة" +
+                "۰۱۲۳۴۵۶۷۸۹" +
+                "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" +
+                "0123456789" +
+                " !?.,:;+-*/=()[]{}%#@&_—–«»'\"\n\t";
+            asset.TryAddCharacters(chars);
+
+            AssetDatabase.CreateAsset(asset, FontAssetPath);
+            if (asset.atlasTexture != null && string.IsNullOrEmpty(AssetDatabase.GetAssetPath(asset.atlasTexture)))
+                AssetDatabase.AddObjectToAsset(asset.atlasTexture, asset);
+            if (asset.material != null && string.IsNullOrEmpty(AssetDatabase.GetAssetPath(asset.material)))
+                AssetDatabase.AddObjectToAsset(asset.material, asset);
+
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            int count = asset.atlasTextures != null ? asset.atlasTextures.Length : 0;
+            Debug.Log("[RtlUi] Font asset OK: atlasTextures = " + count);
+            if (count == 0)
+            {
+                AssetDatabase.DeleteAsset(FontAssetPath);
+                throw new System.Exception("[RtlUi] atlasTextures is null or empty — deleted incomplete asset.");
+            }
         }
 
         public static TMP_FontAsset EnsureFontAsset()
