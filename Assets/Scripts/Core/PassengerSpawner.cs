@@ -9,6 +9,7 @@ namespace ZingPlay.BusRush
     public class PassengerSpawner : MonoBehaviour
     {
         public Transform spawnPoint;
+        public Sprite passengerSprite;
         public float spacing = 1.1f;
         public int maxOnScreen = 6;
 
@@ -36,7 +37,7 @@ namespace ZingPlay.BusRush
             int index = transform.childCount - 1;
             go.transform.position = spawnPoint.position + Vector3.right * spacing * index;
             var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = Resources.Load<Sprite>("PassengerSprite");
+            sr.sprite = passengerSprite != null ? passengerSprite : Resources.Load<Sprite>("PassengerSprite");
             var col = go.AddComponent<BoxCollider2D>();
             col.size = Vector2.one;
             var p = go.AddComponent<Passenger>();

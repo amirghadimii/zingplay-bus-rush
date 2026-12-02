@@ -28,9 +28,18 @@ namespace ZingPlay.BusRush
                 {
                     if (bus.TryAdd(p))
                     {
-                        Destroy(p.gameObject);
-                        if (bus.filled >= bus.capacity) bus.Depart();
-                        GameManager.Instance?.OnPassengerBoarded(p.color, p.isVIP ? 25 : 10);
+                        bool full = bus.filled >= bus.capacity;
+                        int reward = p.isVIP ? 25 : 10;
+                        var pColor = p.color;
+                        p.WalkToAndBoard(bus.transform.position, () =>
+                        {
+                            if (full)
+                            {
+                                bus.Depart();
+                                GameManager.Instance?.AddCoins(40);
+                            }
+                            GameManager.Instance?.OnPassengerBoarded(pColor, reward);
+                        });
                         return;
                     }
                 }
@@ -45,18 +54,18 @@ namespace ZingPlay.BusRush
             var c = oldBus.color;
             var line = oldBus.lineNumber;
             var pos = oldBus.transform.position;
+            var oldSr = oldBus.GetComponent<SpriteRenderer>();
+            var oldSprite = oldSr != null ? oldSr.sprite : null;
             buses.Remove(oldBus);
             Destroy(oldBus.gameObject);
             var go = new GameObject("Bus_" + c);
             go.transform.SetParent(busParent);
-            go.transform.position = new Vector3(-6f, pos.y, pos.z);
+            go.transform.position = pos;
             var bus = go.AddComponent<Bus>();
             var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = Resources.Load<Sprite>("BusSprite");
+            sr.sprite = oldSprite != null ? oldSprite : Resources.Load<Sprite>("BusSprite");
             bus.Setup(c, line);
             buses.Add(bus);
-            // Slide-in: simple lerp in Bus? Keep position snap for v1, polish in T3.
-            go.transform.position = pos;
         }
     }
 }

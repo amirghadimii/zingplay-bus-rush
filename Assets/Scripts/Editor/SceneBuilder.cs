@@ -176,6 +176,7 @@ namespace ZingPlay.BusRush.Editor
             busMgr.busParent = busGO.transform;
 
             // 3 buses: Red line 1, Blue line 2, Green line 7 — top of screen
+            var busSprites = SpriteSlicer.LoadAllBuses();
             var colors = new[] { PassengerColor.Red, PassengerColor.Blue, PassengerColor.Green };
             var lines = new[] { 1, 2, 7 };
             for (int i = 0; i < 3; i++)
@@ -183,7 +184,8 @@ namespace ZingPlay.BusRush.Editor
                 var go = new GameObject("Bus_" + colors[i]);
                 go.transform.SetParent(busGO.transform);
                 go.transform.position = new Vector3(-3.2f + i * 3.2f, 2.5f, 0);
-                go.AddComponent<SpriteRenderer>();
+                var bSr = go.AddComponent<SpriteRenderer>();
+                if (i < busSprites.Length) bSr.sprite = busSprites[i];
                 go.AddComponent<BoxCollider2D>();
                 var bus = go.AddComponent<Bus>();
                 bus.Setup(colors[i], lines[i]);
@@ -193,6 +195,8 @@ namespace ZingPlay.BusRush.Editor
             // Spawner at bottom
             var spawnGO = new GameObject("PassengerSpawner");
             var spawner = spawnGO.AddComponent<PassengerSpawner>();
+            var passSprites = SpriteSlicer.LoadGrid("Assets/Sprites/Passengers.png", 4, 1);
+            if (passSprites.Length > 0) spawner.passengerSprite = passSprites[0];
             var spawnPoint = new GameObject("SpawnPoint").transform;
             spawnPoint.SetParent(spawnGO.transform);
             spawnPoint.position = new Vector3(-2.5f, -3.5f, 0);
@@ -238,7 +242,9 @@ namespace ZingPlay.BusRush.Editor
             ui.gameplayPanel = gameplay; ui.winPanel = win; ui.losePanel = lose;
             ui.winText = RtlUi.MakeText(win.transform, "آفرین!", 56, Violet, Vector2.zero);
             var nextBtn = RtlUi.MakeButton(win.transform, "مرحله بعد", Yellow, new Vector2(0, -200), new Vector2(500, 140));
-            var retryBtn = RtlUi.MakeButton(lose.transform, "دوباره", Yellow, new Vector2(0, -100), new Vector2(500, 140));
+            var retryBtn = RtlUi.MakeButton(lose.transform, "یه بار دیگه", Yellow, new Vector2(0, -100), new Vector2(500, 140));
+            nextBtn.onClick.AddListener(() => { var gm = GameManager.Instance; if (gm != null) gm.StartLevel(gm.level + 1); });
+            retryBtn.onClick.AddListener(() => { var gm = GameManager.Instance; if (gm != null) gm.StartLevel(gm.level); });
             if (gpPanels.TryGetValue("btn_yellow", out var gpYellow))
             {
                 nextBtn.GetComponent<Image>().sprite = gpYellow; nextBtn.GetComponent<Image>().color = Color.white;
