@@ -80,6 +80,17 @@ namespace ZingPlay.BusRush.Editor
 
             EnsureTmpSettings();
 
+            // CreateFontAsset needs the TMP distance-field shader, and
+            // Shader.Find returns null in -nographics batch mode (the graphics
+            // device is off, so no shader is loaded) — that is the
+            // ArgumentNullException "Parameter name: shader" from retry #2.
+            // The batch runs MUST NOT pass -nographics. Log the result so the
+            // agent can report whether the shader was found.
+            var sdfShader = Shader.Find("TextMeshPro/Distance Field");
+            Debug.Log("[RtlUi] TMP shader TextMeshPro/Distance Field found: " + (sdfShader != null));
+            if (sdfShader == null)
+                Debug.LogError("[RtlUi] TMP SDF shader NOT found — rerun batch mode WITHOUT -nographics.");
+
             var font = AssetDatabase.LoadAssetAtPath<Font>(FontTtfPath);
             if (font == null)
             {
