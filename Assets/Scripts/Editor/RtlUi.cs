@@ -36,8 +36,11 @@ namespace ZingPlay.BusRush.Editor
                 Debug.LogError("[RtlUi] Vazirmatn TTF missing at " + FontTtfPath + " — pull latest main first.");
                 return null;
             }
-            asset = TMP_FontAsset.CreateFontAsset(font, 90, 9, GlyphRenderMode.SDFAA,
-                1024, 1024, AtlasPopulationMode.Dynamic, false);
+            // NOTE: do NOT use the CreateFontAsset(font, size, padding, GlyphRenderMode, ...)
+            // overload — GlyphRenderMode does not exist in this Unity 6 / TextMeshPro 4
+            // (compile error CS0103, 2026-12-02). The single-arg overload uses defaults
+            // and works; the atlas is dynamic, so Persian glyphs are generated on demand.
+            asset = TMP_FontAsset.CreateFontAsset(font);
             AssetDatabase.CreateAsset(asset, FontAssetPath);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -57,7 +60,7 @@ namespace ZingPlay.BusRush.Editor
             t.color = color;
             t.alignment = TextAlignmentOptions.Center;
             t.isRightToLeftText = true;
-            t.enableWordWrapping = false;
+            t.textWrappingMode = TextWrappingModes.NoWrap; // (enableWordWrapping is obsolete in TMP 4)
             var rt = go.GetComponent<RectTransform>();
             rt.anchoredPosition = pos;
             rt.sizeDelta = new Vector2(w, h);
