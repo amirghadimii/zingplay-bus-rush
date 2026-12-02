@@ -1,6 +1,6 @@
 # GDD — Bus Rush: شلوغی اتوبوس | ZingPlay Game 01
-نسخه: 1.0 | تاریخ: 2026-12-02 | مرجع اصلی این بازی — همه کارها (آرت، کد، QA، تست) فقط طبق همین سند انجام می‌شود.
-بازار اول: ایران (فارسی، کافه‌بازار + مایکت) | بعد: جهانی انگلیسی | موتور: Unity 2022.3 LTS
+نسخه: 1.1 | تاریخ: 2026-12-02 — v1.1: موتور به Unity 6000.0.50f1 تغییر کرد (نسخه نصب‌شده روی PC کاربر؛ 2022.3 نصب نیست) | مرجع اصلی این بازی — همه کارها (آرت، کد، QA، تست) فقط طبق همین سند انجام می‌شود.
+بازار اول: ایران (فارسی، کافه‌بازار + مایکت) | بعد: جهانی انگلیسی | موتور: Unity 6000.0.50f1 (Unity 6)
 
 ## ۱. خلاصه بازی (One-liner)
 مسافر هم‌رنگ را با یک لمس سوار اتوبوس هم‌رنگ کن — قبل از اینکه صف شلوغ شود.
@@ -103,7 +103,7 @@
 - Build Settings: هر ۶ صحنه، Portrait، Android. حجم APK زیر ۸۰ مگ.
 
 ## ۱۳. تکنیکال
-- موتور: Unity 2022.3 LTS | زبان: C# | ذخیره: PlayerPrefs (سکه، مرحله، کالکشن، جایزه روزانه) — بدون سرور در v1.
+- موتور: Unity 6000.0.50f1 (Unity 6) | زبان: C# | ذخیره: PlayerPrefs (سکه، مرحله، کالکشن، جایزه روزانه) — بدون سرور در v1.
 - ساختار: `Assets/Scripts/Core/` (GameManager, Bus, BusManager, Passenger, Spawner, LevelManager, CoinManager, DailyReward, Monetisation)، `Assets/Scripts/UI/` (UIManager, MenuManager, LevelSelect, Collection)، `Assets/Scripts/Editor/` (SceneBuilder, SceneBuilderMenus)، `Assets/Sprites/`، `Assets/Scenes/`.
 - Monetisation فقط Stub است تا T4 — تا Core Loop کار نکند، SDK وصل نمی‌شود.
 - Repo: https://github.com/amirghadimii/zingplay-bus-rush — شاخه main. پوشه لوکال: D:\Ghadimi\UnityProject\Zappy\Bus

@@ -16,6 +16,9 @@ namespace ZingPlay.BusRush
 
         void Start()
         {
+            // SceneBuilderMenus already built the 50 real buttons in the scene.
+            // Only build them at runtime when a prefab + parent were assigned in the Inspector.
+            if (buttonParent == null || levelButtonPrefab == null) return;
             int unlocked = CoinManager.GetUnlockedLevel();
             if (titleText != null) titleText.text = "انتخاب مرحله";
             for (int i = 1; i <= 50; i++)
