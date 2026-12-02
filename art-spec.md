@@ -14,6 +14,10 @@ Font: Vazirmatn ExtraBold (FA titles), Nunito ExtraBold (EN). Never bake Persian
 | UI/AppIcon.png | 1600x1600 | 1 | Yellow bus + violet lightning Z on violet — official app icon |
 | UI/MenuPreview.png | 1152x2048 | 1 | Main menu art reference (text in image is AI-garbled — do NOT copy it, use real Vazirmatn text) |
 | UI/MenuPages.png | 1920x1280 | 1 | Menu pages reference: MainMenu / LevelSelect path / Shop |
+| VipChest.png | 2736x912 | 4 across | VIP passenger (gold suit + sunglasses), treasure chest, gold coin, violet gem |
+| Drivers.png | 1920x1280 | 4 across | 4 drivers: navy-cap man, violet-uniform woman, grey-beard old man, yellow-uniform woman (GDD §7: 10 drivers total, these 4 are the launch set) |
+| UI/Background.png | 1152x2048 | 1 | Gameplay background: Tehran BRT station, road, sidewalk, buildings — no text, no people, no buses |
+| UI/WinLose.png | 1920x1280 | 1 | Win panel (trophy + confetti) / Lose panel (sad bus) — buttons are empty, real Vazirmatn text in Unity |
 
 Import in Unity: Texture Type = Sprite (2D and UI), Sprite Mode = Multiple, slice by cell size (Buses/Passengers: 684x912 each; Icons: 480x426 each approx — verify in Sprite Editor).
 
