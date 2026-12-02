@@ -53,17 +53,100 @@ namespace ZingPlay.BusRush.Editor
             var gmGO = new GameObject("GameManager");
             gmGO.AddComponent<GameManager>();
 
-            // Title
+            // Background + Sprites
             RtlUi.AddBackground(canvasGO.transform);
-            var title = RtlUi.MakeText(canvasGO.transform, "ZingPlay", 110, Violet, new Vector2(0, 320), 900, 140);
-            RtlUi.MakeText(canvasGO.transform, "یه لمس، یه دنیا لذت", 52, Color.black, new Vector2(0, 190), 900, 100);
-            // Play button
-            var playBtn = RtlUi.MakeButton(canvasGO.transform, "بزن بریم!", Yellow, new Vector2(0, -100), new Vector2(640, 170), labelSize: 56);
+            var panels = SpriteSlicer.LoadMenuPanels();
+            var icons = SpriteSlicer.LoadIcons();
+            var hero = SpriteSlicer.LoadSingle("Assets/Sprites/UI/MenuHero.png");
+
+            // Coin badge at top
+            if (panels.TryGetValue("coin_badge", out var badgeSprite))
+            {
+                var badge = new GameObject("CoinBadge");
+                badge.transform.SetParent(canvasGO.transform, false);
+                var bImg = badge.AddComponent<Image>();
+                bImg.sprite = badgeSprite;
+                bImg.preserveAspect = true;
+                var bRt = badge.GetComponent<RectTransform>();
+                bRt.anchoredPosition = new Vector2(0, 820);
+                bRt.sizeDelta = new Vector2(360, 120);
+                if (icons.Length > 0)
+                {
+                    var ic = new GameObject("CoinIcon");
+                    ic.transform.SetParent(badge.transform, false);
+                    var icImg = ic.AddComponent<Image>();
+                    icImg.sprite = icons[0];
+                    icImg.preserveAspect = true;
+                    var icRt = ic.GetComponent<RectTransform>();
+                    icRt.anchoredPosition = new Vector2(-110, 0);
+                    icRt.sizeDelta = new Vector2(72, 72);
+                }
+                RtlUi.MakeText(badge.transform, "۱۰۰", 44, Color.black, new Vector2(35, 0), 200, 80);
+            }
+
+            // MenuHero image above Play button
+            if (hero != null)
+            {
+                var heroGO = new GameObject("MenuHero");
+                heroGO.transform.SetParent(canvasGO.transform, false);
+                var hImg = heroGO.AddComponent<Image>();
+                hImg.sprite = hero;
+                hImg.preserveAspect = true;
+                var hRt = heroGO.GetComponent<RectTransform>();
+                hRt.anchoredPosition = new Vector2(0, 240);
+                hRt.sizeDelta = new Vector2(820, 546);
+            }
+
+            // Title
+            var title = RtlUi.MakeText(canvasGO.transform, "ZingPlay", 96, Violet, new Vector2(0, 620), 900, 130);
+            RtlUi.MakeText(canvasGO.transform, "یه لمس، یه دنیا لذت", 46, Color.black, new Vector2(0, 530), 900, 90);
+
+            // Play button (MenuPanels yellow rounded button sprite)
+            var playBtn = RtlUi.MakeButton(canvasGO.transform, "بزن بریم!", Yellow, new Vector2(0, -180), new Vector2(640, 200), labelSize: 56);
+            if (panels.TryGetValue("btn_yellow", out var yellowBtn))
+            {
+                var pImg = playBtn.GetComponent<Image>();
+                pImg.sprite = yellowBtn;
+                pImg.color = Color.white;
+            }
             playBtn.onClick.AddListener(() =>
             {
                 EditorSceneManager.SaveScene(scene);
                 EditorSceneManager.OpenScene("Assets/Scenes/Gameplay.unity");
             });
+
+            // Bottom nav buttons: Collection (Trophy=8), Shop (Shop=6), Settings (Settings=5)
+            var navDefs = new (string label, int iconIdx, string targetScene, float x)[]
+            {
+                ("کالکشن", 8, "Collection", -320f),
+                ("فروشگاه", 6, "Shop", 0f),
+                ("تنظیمات", 5, "Settings", 320f),
+            };
+            panels.TryGetValue("btn_violet", out var violetBtn);
+            foreach (var nav in navDefs)
+            {
+                var b = RtlUi.MakeButton(canvasGO.transform, nav.label, Violet, new Vector2(nav.x, -760), new Vector2(280, 150), Color.white, 34);
+                if (violetBtn != null)
+                {
+                    var bi = b.GetComponent<Image>();
+                    bi.sprite = violetBtn;
+                    bi.color = Color.white;
+                }
+                if (icons.Length > nav.iconIdx)
+                {
+                    var ic = new GameObject("Icon_" + nav.label);
+                    ic.transform.SetParent(b.transform, false);
+                    var icImg = ic.AddComponent<Image>();
+                    icImg.sprite = icons[nav.iconIdx];
+                    icImg.preserveAspect = true;
+                    var icRt = ic.GetComponent<RectTransform>();
+                    icRt.anchoredPosition = new Vector2(0, 32);
+                    icRt.sizeDelta = new Vector2(64, 64);
+                }
+                string target = "Assets/Scenes/" + nav.targetScene + ".unity";
+                b.onClick.AddListener(() => EditorSceneManager.OpenScene(target));
+            }
+
             var menu = new GameObject("MenuPanel");
             menu.transform.SetParent(canvasGO.transform, false);
             ui.menuPanel = menu;
@@ -123,8 +206,30 @@ namespace ZingPlay.BusRush.Editor
             canvasGO.GetComponent<CanvasScaler>().referenceResolution = new Vector2(1080, 1920);
             canvasGO.AddComponent<GraphicRaycaster>();
             var ui = canvasGO.AddComponent<UIManager>();
-            ui.coinText = RtlUi.MakeText(canvasGO.transform, "سکه ۱۰۰", 40, Color.black, new Vector2(-350, 850));
-            ui.livesText = RtlUi.MakeText(canvasGO.transform, "جان ۳", 40, Color.black, new Vector2(350, 850));
+
+            RtlUi.AddBackground(canvasGO.transform);
+            var gpIcons = SpriteSlicer.LoadIcons();
+            var gpPanels = SpriteSlicer.LoadMenuPanels();
+            if (gpIcons.Length > 10)
+            {
+                void AddHudIcon(string name, Sprite sp, Vector2 pos)
+                {
+                    var go = new GameObject(name);
+                    go.transform.SetParent(canvasGO.transform, false);
+                    var img = go.AddComponent<Image>();
+                    img.sprite = sp;
+                    img.preserveAspect = true;
+                    var rt = go.GetComponent<RectTransform>();
+                    rt.anchoredPosition = pos;
+                    rt.sizeDelta = new Vector2(64, 64);
+                }
+                AddHudIcon("CoinIcon", gpIcons[0], new Vector2(-460, 850));
+                AddHudIcon("HeartIcon", gpIcons[1], new Vector2(240, 850));
+                AddHudIcon("PauseIcon", gpIcons[10], new Vector2(460, 850));
+            }
+
+            ui.coinText = RtlUi.MakeText(canvasGO.transform, "سکه ۱۰۰", 40, Color.black, new Vector2(-330, 850));
+            ui.livesText = RtlUi.MakeText(canvasGO.transform, "جان ۳", 40, Color.black, new Vector2(340, 850));
             ui.levelText = RtlUi.MakeText(canvasGO.transform, "مرحله ۱", 44, Violet, new Vector2(0, 850));
             ui.progressText = RtlUi.MakeText(canvasGO.transform, "۰ / ۸", 40, Color.black, new Vector2(0, 780));
             var gameplay = new GameObject("GameplayPanel"); gameplay.transform.SetParent(canvasGO.transform, false);
@@ -132,15 +237,19 @@ namespace ZingPlay.BusRush.Editor
             var lose = new GameObject("LosePanel"); lose.transform.SetParent(canvasGO.transform, false); lose.SetActive(false);
             ui.gameplayPanel = gameplay; ui.winPanel = win; ui.losePanel = lose;
             ui.winText = RtlUi.MakeText(win.transform, "آفرین!", 56, Violet, Vector2.zero);
-            RtlUi.MakeButton(win.transform, "مرحله بعد", Yellow, new Vector2(0, -200), new Vector2(500, 140));
-            RtlUi.MakeButton(lose.transform, "دوباره", Yellow, new Vector2(0, -100), new Vector2(500, 140));
+            var nextBtn = RtlUi.MakeButton(win.transform, "مرحله بعد", Yellow, new Vector2(0, -200), new Vector2(500, 140));
+            var retryBtn = RtlUi.MakeButton(lose.transform, "دوباره", Yellow, new Vector2(0, -100), new Vector2(500, 140));
+            if (gpPanels.TryGetValue("btn_yellow", out var gpYellow))
+            {
+                nextBtn.GetComponent<Image>().sprite = gpYellow; nextBtn.GetComponent<Image>().color = Color.white;
+                retryBtn.GetComponent<Image>().sprite = gpYellow; retryBtn.GetComponent<Image>().color = Color.white;
+            }
 
             // Auto-start level 1 on Play
-            var starter = gmGO.AddComponent<AutoStartLevel>();
+            gmGO.AddComponent<AutoStartLevel>();
 
             EditorSceneManager.SaveScene(scene, "Assets/Scenes/Gameplay.unity");
         }
-
     }
 
     public class AutoStartLevel : MonoBehaviour
