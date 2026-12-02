@@ -2,14 +2,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
-using UnityEditor.U2D.Sprites;
 using UnityEngine;
 
 namespace ZingPlay.BusRush.Editor
 {
     /// <summary>
-    /// Slices UI and game sprite sheets into Unity Sprites and provides typed accessors
-    /// for SceneBuilder and SceneBuilderMenus.
+    /// Slices UI and game sprite sheets into Unity Sprites using TextureImporter.spritesheet
+    /// (built into UnityEditor, no com.unity.2d.sprite package required).
     /// </summary>
     public static class SpriteSlicer
     {
@@ -33,44 +32,37 @@ namespace ZingPlay.BusRush.Editor
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             if (tex == null) return new Sprite[0];
 
-            if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Multiple)
-            {
-                importer.textureType = TextureImporterType.Sprite;
-                importer.spriteImportMode = SpriteImportMode.Multiple;
-                importer.SaveAndReimport();
-            }
-
             var existing = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().ToArray();
-            if (existing.Length == cols * rows)
+            if (importer.textureType == TextureImporterType.Sprite &&
+                importer.spriteImportMode == SpriteImportMode.Multiple &&
+                existing.Length == cols * rows)
                 return existing;
 
-            var factory = new SpriteDataProviderFactories();
-            factory.Init();
-            var dataProvider = factory.GetSpriteEditorDataProviderFromObject(importer);
-            dataProvider.InitSpriteEditorDataProvider();
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Multiple;
 
             int w = tex.width / cols;
             int h = tex.height / rows;
-            var rects = new List<SpriteRect>();
+            var metas = new List<SpriteMetaData>();
             int idx = 0;
             for (int r = 0; r < rows; r++)
             {
                 for (int c = 0; c < cols; c++)
                 {
                     int y = tex.height - (r + 1) * h;
-                    rects.Add(new SpriteRect
+                    metas.Add(new SpriteMetaData
                     {
                         name = System.IO.Path.GetFileNameWithoutExtension(path) + "_" + idx,
                         rect = new Rect(c * w, y, w, h),
-                        alignment = SpriteAlignment.Center,
-                        pivot = new Vector2(0.5f, 0.5f),
-                        spriteID = GUID.Generate()
+                        alignment = (int)SpriteAlignment.Center,
+                        pivot = new Vector2(0.5f, 0.5f)
                     });
                     idx++;
                 }
             }
-            dataProvider.SetSpriteRects(rects.ToArray());
-            dataProvider.Apply();
+#pragma warning disable CS0618
+            importer.spritesheet = metas.ToArray();
+#pragma warning restore CS0618
             importer.SaveAndReimport();
 
             return AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().ToArray();
@@ -82,21 +74,14 @@ namespace ZingPlay.BusRush.Editor
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (importer == null) return new Dictionary<string, Sprite>();
 
-            if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Multiple)
-            {
-                importer.textureType = TextureImporterType.Sprite;
-                importer.spriteImportMode = SpriteImportMode.Multiple;
-                importer.SaveAndReimport();
-            }
-
             var existing = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().ToDictionary(s => s.name, s => s);
-            if (existing.ContainsKey("panel_white") && existing.ContainsKey("btn_yellow") && existing.ContainsKey("toggle_on"))
+            if (importer.textureType == TextureImporterType.Sprite &&
+                importer.spriteImportMode == SpriteImportMode.Multiple &&
+                existing.ContainsKey("panel_white") && existing.ContainsKey("btn_yellow") && existing.ContainsKey("toggle_on"))
                 return existing;
 
-            var factory = new SpriteDataProviderFactories();
-            factory.Init();
-            var dataProvider = factory.GetSpriteEditorDataProviderFromObject(importer);
-            dataProvider.InitSpriteEditorDataProvider();
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Multiple;
 
             var defs = new (string name, Rect rect)[]
             {
@@ -110,17 +95,15 @@ namespace ZingPlay.BusRush.Editor
                 ("coin_badge",  new Rect(1460, 40, 480, 160)),
             };
 
-            var rects = defs.Select(d => new SpriteRect
+#pragma warning disable CS0618
+            importer.spritesheet = defs.Select(d => new SpriteMetaData
             {
                 name = d.name,
                 rect = d.rect,
-                alignment = SpriteAlignment.Center,
-                pivot = new Vector2(0.5f, 0.5f),
-                spriteID = GUID.Generate()
+                alignment = (int)SpriteAlignment.Center,
+                pivot = new Vector2(0.5f, 0.5f)
             }).ToArray();
-
-            dataProvider.SetSpriteRects(rects);
-            dataProvider.Apply();
+#pragma warning restore CS0618
             importer.SaveAndReimport();
 
             return AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().ToDictionary(s => s.name, s => s);
