@@ -1,0 +1,111 @@
+#if UNITY_EDITOR
+using RTLTMPro;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ZingPlay.BusRush.Editor
+{
+    /// <summary>
+    /// ONE place for all Persian UI text. Why it exists:
+    /// Unity's built-in UI Text + TextMeshPro have NO Arabic/Persian shaping engine —
+    /// they draw each letter in its isolated form, in storage order, so Persian comes
+    /// out disconnected and reversed (that was the "افتضاح" Settings screenshot).
+    /// RTLTextMeshPro (fork hk1ll3r/RTLTMPro, Unity 6 release Apr 2026) reshapes the
+    /// letters into presentation forms and reorders the line RTL, and Vazirmatn is the
+    /// font (Arial/LegacyRuntime has no Persian shaping at all).
+    /// Every builder MUST use RtlUi.MakeText / MakeButton — never UnityEngine.UI.Text.
+    /// Font asset is created from Assets/Fonts/Vazirmatn-Bold.ttf with a DYNAMIC SDF
+    /// atlas, so any Persian glyph (incl. presentation forms) is generated on demand.
+    /// </summary>
+    public static class RtlUi
+    {
+        public const string FontTtfPath = "Assets/Fonts/Vazirmatn-Bold.ttf";
+        public const string FontAssetPath = "Assets/Fonts/Vazirmatn-Bold SDF.asset";
+        public static readonly Color Ink = new Color(0.08f, 0.06f, 0.12f);
+
+        public static TMP_FontAsset EnsureFontAsset()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
+            if (asset != null) return asset;
+
+            var font = AssetDatabase.LoadAssetAtPath<Font>(FontTtfPath);
+            if (font == null)
+            {
+                Debug.LogError("[RtlUi] Vazirmatn TTF missing at " + FontTtfPath + " — pull latest main first.");
+                return null;
+            }
+            asset = TMP_FontAsset.CreateFontAsset(font, 90, 9, GlyphRenderMode.SDFAA,
+                1024, 1024, AtlasPopulationMode.Dynamic, false);
+            AssetDatabase.CreateAsset(asset, FontAssetPath);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[RtlUi] Created TMP font asset: " + FontAssetPath);
+            return asset;
+        }
+
+        public static RTLTextMeshPro MakeText(Transform parent, string content, float size,
+            Color color, Vector2 pos, float w = 900, float h = 120)
+        {
+            var go = new GameObject("Text_" + content.Substring(0, System.Math.Min(8, content.Length)));
+            go.transform.SetParent(parent, false);
+            var t = go.AddComponent<RTLTextMeshPro>();
+            t.font = EnsureFontAsset();
+            t.text = content;
+            t.fontSize = size;
+            t.color = color;
+            t.alignment = TextAlignmentOptions.Center;
+            t.isRightToLeftText = true;
+            t.enableWordWrapping = false;
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = new Vector2(w, h);
+            return t;
+        }
+
+        public static Button MakeButton(Transform parent, string label, Color bg,
+            Vector2 pos, Vector2 size, Color? labelColor = null, float labelSize = 44)
+        {
+            var go = new GameObject("Button_" + label);
+            go.transform.SetParent(parent, false);
+            var img = go.AddComponent<Image>();
+            img.color = bg;
+            var btn = go.AddComponent<Button>();
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
+            var txtGO = new GameObject("Label");
+            txtGO.transform.SetParent(go.transform, false);
+            var txt = txtGO.AddComponent<RTLTextMeshPro>();
+            txt.font = EnsureFontAsset();
+            txt.text = label;
+            txt.fontSize = labelSize;
+            txt.color = labelColor ?? Ink;
+            txt.alignment = TextAlignmentOptions.Center;
+            txt.isRightToLeftText = true;
+            var trt = txtGO.GetComponent<RectTransform>();
+            trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one;
+            trt.offsetMin = Vector2.zero; trt.offsetMax = Vector2.zero;
+            return btn;
+        }
+
+        /// <summary>Full-screen BRT station background (Assets/Sprites/UI/Background.png).
+        /// Added FIRST so it sits behind every other UI element.</summary>
+        public static void AddBackground(Transform canvasTransform)
+        {
+            var bg = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Background.png");
+            if (bg == null) { Debug.LogWarning("[RtlUi] Background.png not found — pull latest main."); return; }
+            var go = new GameObject("Background");
+            go.transform.SetParent(canvasTransform, false);
+            var img = go.AddComponent<Image>();
+            img.sprite = bg;
+            img.preserveAspect = true;
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+            go.transform.SetAsFirstSibling();
+        }
+    }
+}
+#endif

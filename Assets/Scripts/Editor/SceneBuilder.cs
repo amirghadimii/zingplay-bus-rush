@@ -13,6 +13,8 @@ namespace ZingPlay.BusRush.Editor
     /// Creates MainMenu.unity + Gameplay.unity from code — no hand-placed objects to lose.
     /// Run it, save, press Play. If it fails, stop and report the exact error — do not hand-fix in the editor.
     /// Colours: Yellow #FFD60A, Violet #6C2BFF, Coral #FF4D6D, Cream #FFF8E6, Ink #14101F.
+    /// ALL Persian text via RtlUi (RTLTextMeshPro + Vazirmatn) — never UnityEngine.UI.Text:
+    /// legacy Text has no Persian shaping, letters come out disconnected + reversed.
     /// </summary>
     public static class SceneBuilder
     {
@@ -23,6 +25,7 @@ namespace ZingPlay.BusRush.Editor
         [MenuItem("ZingPlay/Build All Scenes")]
         public static void BuildAll()
         {
+            RtlUi.EnsureFontAsset();
             BuildMainMenu();
             BuildGameplay();
             EditorUtility.DisplayDialog("ZingPlay", "2 scenes built: MainMenu + Gameplay.\nNow press Play on Gameplay.", "بزن بریم!");
@@ -51,10 +54,11 @@ namespace ZingPlay.BusRush.Editor
             gmGO.AddComponent<GameManager>();
 
             // Title
-            var title = MakeText(canvasGO.transform, "ZingPlay", 96, Violet, new Vector2(0, 300));
-            MakeText(canvasGO.transform, "یه لمس، یه دنیا لذت", 48, Color.black, new Vector2(0, 180));
+            RtlUi.AddBackground(canvasGO.transform);
+            var title = RtlUi.MakeText(canvasGO.transform, "ZingPlay", 110, Violet, new Vector2(0, 320), 900, 140);
+            RtlUi.MakeText(canvasGO.transform, "یه لمس، یه دنیا لذت", 52, Color.black, new Vector2(0, 190), 900, 100);
             // Play button
-            var playBtn = MakeButton(canvasGO.transform, "بزن بریم!", Yellow, new Vector2(0, -100), new Vector2(600, 160));
+            var playBtn = RtlUi.MakeButton(canvasGO.transform, "بزن بریم!", Yellow, new Vector2(0, -100), new Vector2(640, 170), labelSize: 56);
             playBtn.onClick.AddListener(() =>
             {
                 EditorSceneManager.SaveScene(scene);
@@ -119,17 +123,17 @@ namespace ZingPlay.BusRush.Editor
             canvasGO.GetComponent<CanvasScaler>().referenceResolution = new Vector2(1080, 1920);
             canvasGO.AddComponent<GraphicRaycaster>();
             var ui = canvasGO.AddComponent<UIManager>();
-            ui.coinText = MakeText(canvasGO.transform, "🪙 ۱۰۰", 40, Color.black, new Vector2(-350, 850));
-            ui.livesText = MakeText(canvasGO.transform, "❤ ۳", 40, Color.black, new Vector2(350, 850));
-            ui.levelText = MakeText(canvasGO.transform, "مرحله ۱", 44, Violet, new Vector2(0, 850));
-            ui.progressText = MakeText(canvasGO.transform, "۰ / ۸", 40, Color.black, new Vector2(0, 780));
+            ui.coinText = RtlUi.MakeText(canvasGO.transform, "سکه ۱۰۰", 40, Color.black, new Vector2(-350, 850));
+            ui.livesText = RtlUi.MakeText(canvasGO.transform, "جان ۳", 40, Color.black, new Vector2(350, 850));
+            ui.levelText = RtlUi.MakeText(canvasGO.transform, "مرحله ۱", 44, Violet, new Vector2(0, 850));
+            ui.progressText = RtlUi.MakeText(canvasGO.transform, "۰ / ۸", 40, Color.black, new Vector2(0, 780));
             var gameplay = new GameObject("GameplayPanel"); gameplay.transform.SetParent(canvasGO.transform, false);
             var win = new GameObject("WinPanel"); win.transform.SetParent(canvasGO.transform, false); win.SetActive(false);
             var lose = new GameObject("LosePanel"); lose.transform.SetParent(canvasGO.transform, false); lose.SetActive(false);
             ui.gameplayPanel = gameplay; ui.winPanel = win; ui.losePanel = lose;
-            ui.winText = MakeText(win.transform, "آفرین! 🎉", 56, Violet, Vector2.zero);
-            MakeButton(win.transform, "مرحله بعد", Yellow, new Vector2(0, -200), new Vector2(500, 140));
-            MakeButton(lose.transform, "دوباره", Yellow, new Vector2(0, -100), new Vector2(500, 140));
+            ui.winText = RtlUi.MakeText(win.transform, "آفرین!", 56, Violet, Vector2.zero);
+            RtlUi.MakeButton(win.transform, "مرحله بعد", Yellow, new Vector2(0, -200), new Vector2(500, 140));
+            RtlUi.MakeButton(lose.transform, "دوباره", Yellow, new Vector2(0, -100), new Vector2(500, 140));
 
             // Auto-start level 1 on Play
             var starter = gmGO.AddComponent<AutoStartLevel>();
@@ -137,45 +141,6 @@ namespace ZingPlay.BusRush.Editor
             EditorSceneManager.SaveScene(scene, "Assets/Scenes/Gameplay.unity");
         }
 
-        static Text MakeText(Transform parent, string content, int size, Color color, Vector2 pos)
-        {
-            var go = new GameObject("Text_" + content.Substring(0, System.Math.Min(8, content.Length)));
-            go.transform.SetParent(parent, false);
-            var t = go.AddComponent<Text>();
-            t.text = content;
-            t.fontSize = size;
-            t.color = color;
-            t.alignment = TextAnchor.MiddleCenter;
-            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchoredPosition = pos;
-            rt.sizeDelta = new Vector2(900, 120);
-            return t;
-        }
-
-        static Button MakeButton(Transform parent, string label, Color bg, Vector2 pos, Vector2 size)
-        {
-            var go = new GameObject("Button_" + label);
-            go.transform.SetParent(parent, false);
-            var img = go.AddComponent<Image>();
-            img.color = bg;
-            var btn = go.AddComponent<Button>();
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchoredPosition = pos;
-            rt.sizeDelta = size;
-            var txtGO = new GameObject("Label");
-            txtGO.transform.SetParent(go.transform, false);
-            var txt = txtGO.AddComponent<Text>();
-            txt.text = label;
-            txt.fontSize = 48;
-            txt.color = Color.black;
-            txt.alignment = TextAnchor.MiddleCenter;
-            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            var trt = txtGO.GetComponent<RectTransform>();
-            trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one;
-            trt.offsetMin = Vector2.zero; trt.offsetMax = Vector2.zero;
-            return btn;
-        }
     }
 
     public class AutoStartLevel : MonoBehaviour

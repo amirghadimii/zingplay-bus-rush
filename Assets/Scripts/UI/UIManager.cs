@@ -1,10 +1,12 @@
+using RTLTMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace ZingPlay.BusRush
 {
     /// <summary>
-    /// HUD + Menu + Win/Lose. Persian text, Vazirmatn font assigned in SceneBuilder.
+    /// HUD + Menu + Win/Lose. Persian text via RTLTextMeshPro + Vazirmatn (RtlUi) —
+    /// legacy UI Text has no Persian shaping. No emoji in strings: Vazirmatn has no emoji glyphs.
     /// ZingPlay colours: Yellow #FFD60A button, Violet #6C2BFF title, Cream #FFF8E6 background.
     /// </summary>
     public class UIManager : MonoBehaviour
@@ -12,15 +14,15 @@ namespace ZingPlay.BusRush
         public static UIManager Instance { get; private set; }
 
         [Header("Assign in SceneBuilder")]
-        public Text coinText;
-        public Text livesText;
-        public Text levelText;
-        public Text progressText;
+        public RTLTextMeshPro coinText;
+        public RTLTextMeshPro livesText;
+        public RTLTextMeshPro levelText;
+        public RTLTextMeshPro progressText;
         public GameObject menuPanel;
         public GameObject gameplayPanel;
         public GameObject winPanel;
         public GameObject losePanel;
-        public Text winText;
+        public RTLTextMeshPro winText;
 
         void Awake()
         {
@@ -40,8 +42,8 @@ namespace ZingPlay.BusRush
 
         public void UpdateHUD(int lives, int coins, int boarded, int target)
         {
-            if (coinText != null) coinText.text = "🪙 " + coins.ToPersianDigits();
-            if (livesText != null) livesText.text = "❤ " + lives.ToPersianDigits();
+            if (coinText != null) coinText.text = "سکه " + coins.ToPersianDigits();
+            if (livesText != null) livesText.text = "جان " + lives.ToPersianDigits();
             if (progressText != null) progressText.text = boarded.ToPersianDigits() + " / " + target.ToPersianDigits();
         }
 
@@ -49,7 +51,7 @@ namespace ZingPlay.BusRush
         {
             gameplayPanel?.SetActive(false);
             if (winPanel != null) winPanel.SetActive(true);
-            if (winText != null) winText.text = "آفرین! 🎉\nجایزه: " + bonus.ToPersianDigits() + " سکه";
+            if (winText != null) winText.text = "آفرین!\nجایزه: " + bonus.ToPersianDigits() + " سکه";
             UpdateHUD(GameManager.Instance.Lives, totalCoins, GameManager.Instance.BoardedCount, GameManager.Instance.TargetCount);
         }
 

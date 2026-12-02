@@ -1,3 +1,4 @@
+using RTLTMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,7 +13,7 @@ namespace ZingPlay.BusRush
     {
         public Transform buttonParent;
         public GameObject levelButtonPrefab;
-        public Text titleText;
+        public RTLTextMeshPro titleText;
 
         void Start()
         {
@@ -28,12 +29,12 @@ namespace ZingPlay.BusRush
                     : new GameObject("Level_" + i);
                 if (buttonParent != null && levelButtonPrefab == null) go.transform.SetParent(buttonParent);
                 var btn = go.GetComponent<Button>() ?? go.AddComponent<Button>();
-                var txt = go.GetComponentInChildren<Text>();
+                var txt = go.GetComponentInChildren<RTLTextMeshPro>();
                 if (txt != null) txt.text = i.ToPersianDigits();
                 int level = i;
                 bool isLocked = i > unlocked;
                 btn.interactable = !isLocked;
-                if (isLocked && txt != null) txt.text = "🔒";
+                if (isLocked && txt != null) txt.text = "قفل";
                 btn.onClick.AddListener(() => MenuManager.PlayLevel(level));
             }
         }

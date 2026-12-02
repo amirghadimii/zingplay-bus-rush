@@ -3,6 +3,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
+using RTLTMPro;
 using ZingPlay.BusRush;
 
 namespace ZingPlay.BusRush.Editor
@@ -14,8 +15,8 @@ namespace ZingPlay.BusRush.Editor
     /// Shop (3 coin packs + remove-ads + skin), Settings (sound/music/language/reset/version).
     /// Layout: Portrait 1080x1920, Cream #FFF8E6 background, Violet #6C2BFF titles,
     /// Yellow #FFD60A primary buttons, Coral #FF4D6D play button.
-    /// Font: Arial here only because Vazirmatn is not in the project yet — T4 swaps in
-    /// Vazirmatn (TextMeshPro). Persian text is REAL UI text, never baked into images.
+    /// Font: Vazirmatn via RTLTextMeshPro (RtlUi) — legacy UI Text had no Persian shaping,
+    /// so letters rendered disconnected + reversed. Persian text is REAL UI text, never baked into images.
     /// Unity version: 6000.0.50f1 (Unity 6) — the version installed on the user's PC.
     /// </summary>
     public static class SceneBuilderMenus
@@ -31,6 +32,7 @@ namespace ZingPlay.BusRush.Editor
         [MenuItem("ZingPlay/Build All Menu Scenes")]
         public static void BuildAllMenus()
         {
+            RtlUi.EnsureFontAsset();
             BuildLevelSelect();
             BuildCollection();
             BuildShop();
@@ -57,9 +59,10 @@ namespace ZingPlay.BusRush.Editor
             scaler.referenceResolution = new Vector2(1080, 1920);
             canvasGO.AddComponent<GraphicRaycaster>();
 
-            MakeText(canvasGO.transform, titleFa, 64, Violet, new Vector2(0, 830), 900, 120);
+            RtlUi.AddBackground(canvasGO.transform);
+            RtlUi.MakeText(canvasGO.transform, titleFa, 72, Violet, new Vector2(0, 830), 900, 130);
             // Home button — every page, bottom
-            var home = MakeButton(canvasGO.transform, "خانه", Yellow, new Vector2(0, -830), new Vector2(600, 130));
+            var home = RtlUi.MakeButton(canvasGO.transform, "خانه", Yellow, new Vector2(0, -830), new Vector2(600, 130), labelSize: 48);
             home.onClick.AddListener(() => EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity"));
             return canvas;
         }
@@ -79,16 +82,16 @@ namespace ZingPlay.BusRush.Editor
                 int col = (i - 1) % 5, row = (i - 1) / 5;
                 float x = -360f + col * 180f, y = 640f - row * 140f;
                 bool locked = i > unlocked;
-                var btn = MakeButton(canvas.transform, locked ? "🔒" : i.ToPersianDigits(),
+                var btn = RtlUi.MakeButton(canvas.transform, locked ? "قفل" : i.ToPersianDigits(),
                     locked ? Grey : (i == unlocked ? Violet : Yellow),
-                    new Vector2(x, y), new Vector2(150, 110));
+                    new Vector2(x, y), new Vector2(150, 110), labelSize: 36);
                 btn.interactable = !locked;
                 int level = i;
                 btn.onClick.AddListener(() => MenuManager.PlayLevel(level));
             }
             var go = new GameObject("LevelSelectManager");
             go.AddComponent<LevelSelectManager>();
-            MakeText(canvas.transform, "صندوق هر ۵ مرحله 🎁", 32, Ink, new Vector2(0, -680), 900, 80);
+            RtlUi.MakeText(canvas.transform, "صندوق هر ۵ مرحله", 32, Ink, new Vector2(0, -680), 900, 80);
             Finish("LevelSelect");
         }
 
@@ -106,15 +109,15 @@ namespace ZingPlay.BusRush.Editor
                 var img = card.AddComponent<Image>(); img.color = White;
                 var rt = card.GetComponent<RectTransform>();
                 rt.anchoredPosition = new Vector2(x, y); rt.sizeDelta = new Vector2(420, 260);
-                MakeText(card.transform, CollectionManager.BusNames[i], 40, Ink, new Vector2(0, 60), 400, 80);
+                RtlUi.MakeText(card.transform, CollectionManager.BusNames[i], 40, Ink, new Vector2(0, 60), 400, 80);
                 int price = CollectionManager.BusPrices[i];
-                MakeText(card.transform, price == 0 ? "رایگان" : price.ToPersianDigits() + " سکه",
+                RtlUi.MakeText(card.transform, price == 0 ? "رایگان" : price.ToPersianDigits() + " سکه",
                     34, price == 0 ? Violet : Coral, new Vector2(0, -50), 400, 70);
                 int id = i;
                 var btn = card.AddComponent<Button>();
                 btn.onClick.AddListener(() => CollectionManager.SelectBus(id));
             }
-            MakeText(canvas.transform, "۱۰ راننده هم اینجاست — با رسیدن به مرحله‌ها باز می‌شن", 30, Ink, new Vector2(0, -680), 900, 80);
+            RtlUi.MakeText(canvas.transform, "۱۰ راننده هم اینجاست — با رسیدن به مرحله‌ها باز می‌شن", 30, Ink, new Vector2(0, -680), 900, 80);
             Finish("Collection");
         }
 
@@ -132,10 +135,10 @@ namespace ZingPlay.BusRush.Editor
                 var img = row.AddComponent<Image>(); img.color = White;
                 var rt = row.GetComponent<RectTransform>();
                 rt.anchoredPosition = new Vector2(0, y); rt.sizeDelta = new Vector2(900, 200);
-                MakeText(row.transform, names[i], 42, Ink, new Vector2(-180, 0), 500, 90);
-                MakeText(row.transform, prices[i], 36, Coral, new Vector2(220, 0), 380, 90);
+                RtlUi.MakeText(row.transform, names[i], 42, Ink, new Vector2(-180, 0), 500, 90);
+                RtlUi.MakeText(row.transform, prices[i], 36, Coral, new Vector2(220, 0), 380, 90);
             }
-            MakeText(canvas.transform, "پرداخت با کافه‌بازار — در T4 وصل می‌شود", 30, Ink, new Vector2(0, -680), 900, 80);
+            RtlUi.MakeText(canvas.transform, "پرداخت با کافه‌بازار — در T4 وصل می‌شود", 30, Ink, new Vector2(0, -680), 900, 80);
             Finish("Shop");
         }
 
@@ -153,49 +156,16 @@ namespace ZingPlay.BusRush.Editor
                 var img = row.AddComponent<Image>(); img.color = White;
                 var rt = row.GetComponent<RectTransform>();
                 rt.anchoredPosition = new Vector2(0, y); rt.sizeDelta = new Vector2(900, 200);
-                MakeText(row.transform, rows[i], 42, Ink, new Vector2(-180, 0), 500, 90);
-                var btn = MakeButton(row.transform, actions[i], i < 2 ? Yellow : Violet,
+                RtlUi.MakeText(row.transform, rows[i], 42, Ink, new Vector2(-180, 0), 500, 90);
+                var btn = RtlUi.MakeButton(row.transform, actions[i], i < 2 ? Yellow : Violet,
                     new Vector2(280, 0), new Vector2(280, 110));
                 // Button text must be readable on violet
-                var label = btn.GetComponentInChildren<Text>();
+                var label = btn.GetComponentInChildren<RTLTMPro.RTLTextMeshPro>();
                 if (label != null && i >= 2) label.color = White;
             }
             Finish("Settings");
         }
 
-        // ---------- helpers ----------
-        static Text MakeText(Transform parent, string content, int size, Color color, Vector2 pos, float w, float h)
-        {
-            var go = new GameObject("Text");
-            go.transform.SetParent(parent, false);
-            var t = go.AddComponent<Text>();
-            t.text = content; t.fontSize = size; t.color = color;
-            t.alignment = TextAnchor.MiddleCenter;
-            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchoredPosition = pos; rt.sizeDelta = new Vector2(w, h);
-            return t;
-        }
-
-        static Button MakeButton(Transform parent, string label, Color bg, Vector2 pos, Vector2 size)
-        {
-            var go = new GameObject("Button_" + label);
-            go.transform.SetParent(parent, false);
-            var img = go.AddComponent<Image>(); img.color = bg;
-            var btn = go.AddComponent<Button>();
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchoredPosition = pos; rt.sizeDelta = size;
-            var txtGO = new GameObject("Label");
-            txtGO.transform.SetParent(go.transform, false);
-            var txt = txtGO.AddComponent<Text>();
-            txt.text = label; txt.fontSize = 44; txt.color = Ink;
-            txt.alignment = TextAnchor.MiddleCenter;
-            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            var trt = txtGO.GetComponent<RectTransform>();
-            trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one;
-            trt.offsetMin = Vector2.zero; trt.offsetMax = Vector2.zero;
-            return btn;
-        }
     }
 }
 #endif
