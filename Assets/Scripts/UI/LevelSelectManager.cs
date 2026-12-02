@@ -1,0 +1,38 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ZingPlay.BusRush
+{
+    /// <summary>
+    /// LevelSelect page: winding path of 50 round level buttons.
+    /// Locked levels are grey + lock icon, unlocked are yellow, current is violet + bus icon.
+    /// Built by SceneBuilderMenus. Tap a button = MenuManager.PlayLevel(n).
+    /// </summary>
+    public class LevelSelectManager : MonoBehaviour
+    {
+        public Transform buttonParent;
+        public GameObject levelButtonPrefab;
+        public Text titleText;
+
+        void Start()
+        {
+            int unlocked = CoinManager.GetUnlockedLevel();
+            if (titleText != null) titleText.text = "انتخاب مرحله";
+            for (int i = 1; i <= 50; i++)
+            {
+                var go = levelButtonPrefab != null
+                    ? Instantiate(levelButtonPrefab, buttonParent)
+                    : new GameObject("Level_" + i);
+                if (buttonParent != null && levelButtonPrefab == null) go.transform.SetParent(buttonParent);
+                var btn = go.GetComponent<Button>() ?? go.AddComponent<Button>();
+                var txt = go.GetComponentInChildren<Text>();
+                if (txt != null) txt.text = i.ToPersianDigits();
+                int level = i;
+                bool isLocked = i > unlocked;
+                btn.interactable = !isLocked;
+                if (isLocked && txt != null) txt.text = "🔒";
+                btn.onClick.AddListener(() => MenuManager.PlayLevel(level));
+            }
+        }
+    }
+}
