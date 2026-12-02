@@ -25,10 +25,60 @@ namespace ZingPlay.BusRush.Editor
         public const string FontAssetPath = "Assets/Fonts/Vazirmatn-Bold SDF.asset";
         public static readonly Color Ink = new Color(0.08f, 0.06f, 0.12f);
 
+        /// <summary>
+        /// TMP_Settings must exist before CreateFontAsset runs: in batch mode
+        /// TMP_FontAsset.CreateFontAsset throws NullReferenceException inside
+        /// TMP_Settings.get_clearDynamicDataOnBuild when no TMP Settings asset
+        /// exists in the project (this project never imported TMP Essential
+        /// Resources). First try importing the Essential Resources package from
+        /// the ugui package cache; if that fails, create a minimal TMP Settings
+        /// asset ourselves (a non-null instance is all CreateFontAsset needs).
+        /// </summary>
+        static void EnsureTmpSettings()
+        {
+            if (TMP_Settings.GetSettings() != null) return;
+            try
+            {
+                string pkgRoot = System.IO.Path.GetFullPath(
+                    System.IO.Path.Combine(Application.dataPath, "..", "Library", "PackageCache"));
+                if (System.IO.Directory.Exists(pkgRoot))
+                {
+                    var files = System.IO.Directory.GetFiles(pkgRoot,
+                        "TMP Essential Resources.unitypackage",
+                        System.IO.SearchOption.AllDirectories);
+                    if (files.Length > 0)
+                    {
+                        AssetDatabase.ImportPackage(files[0], false);
+                        AssetDatabase.Refresh();
+                        if (TMP_Settings.GetSettings() != null)
+                        {
+                            Debug.Log("[RtlUi] Imported TMP Essential Resources.");
+                            return;
+                        }
+                    }
+                }
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("[RtlUi] TMP Essential Resources import failed: " + e.Message);
+            }
+            if (!AssetDatabase.IsValidFolder("Assets/TextMesh Pro"))
+                AssetDatabase.CreateFolder("Assets", "TextMesh Pro");
+            if (!AssetDatabase.IsValidFolder("Assets/TextMesh Pro/Resources"))
+                AssetDatabase.CreateFolder("Assets/TextMesh Pro", "Resources");
+            var settings = ScriptableObject.CreateInstance<TMP_Settings>();
+            AssetDatabase.CreateAsset(settings, "Assets/TextMesh Pro/Resources/TMP Settings.asset");
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[RtlUi] Created minimal TMP Settings asset (fallback).");
+        }
+
         public static TMP_FontAsset EnsureFontAsset()
         {
             var asset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
             if (asset != null) return asset;
+
+            EnsureTmpSettings();
 
             var font = AssetDatabase.LoadAssetAtPath<Font>(FontTtfPath);
             if (font == null)
