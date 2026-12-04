@@ -18,6 +18,10 @@ Font: Vazirmatn ExtraBold (FA titles), Nunito ExtraBold (EN). Never bake Persian
 | Drivers.png | 1920x1280 | 4 across | 4 drivers: navy-cap man, violet-uniform woman, grey-beard old man, yellow-uniform woman (GDD §7: 10 drivers total, these 4 are the launch set) |
 | UI/Background.png | 1152x2048 | 1 | Gameplay background: Tehran BRT station, road, sidewalk, buildings — no text, no people, no buses |
 | UI/WinLose.png | 1920x1280 | 1 | Win panel (trophy + confetti) / Lose panel (sad bus) — buttons are empty, real Vazirmatn text in Unity |
+| Buses2.png | 2736x912 | 4 across, 1 row | Violet, Orange, Pink, Teal buses — the other 4 of the 8 Collection buses (Buses.png has the first 4) |
+| UI/MenuPanels.png | 2240x1120 | manual rects, NOT a grid | White card panel (left, tall), Yellow / Violet / Coral rounded buttons (top row), round Star button + Toggle ON (violet) + Toggle OFF (grey) + Coin badge (bottom row) — use as button/card backgrounds, never bake text into them |
+| UI/MenuHero.png | 1920x1280 | 1 | MainMenu hero: big yellow BRT bus, happy passengers waving, coins + stars, cream background — place above the Play button on MainMenu |
+| UI/LevelButtons.png | 2736x912 | 4 across, 1 row | Round level buttons: Yellow star (open), Violet star (current), Grey lock (locked), Coral check (completed) — LevelSelect buttons must use these sprites, with the Persian level number as real RTL text on top |
 
 Import in Unity: Texture Type = Sprite (2D and UI), Sprite Mode = Multiple, slice by cell size (Buses/Passengers: 684x912 each; Icons: 480x426 each approx — verify in Sprite Editor).
 
