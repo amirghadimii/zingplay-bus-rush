@@ -1,21 +1,30 @@
-# Station Rush (self-developed)
+# ایستگاه اتوبوس (Bus Station) — PulsePlay
+Hybrid-casual bus-jam puzzle, Iran first (Cafe Bazaar), Persian + English.
+90 levels / 9 Iranian cities. Package `com.pulseplay.busstation`.
 
-TypeScript + Three.js bus-boarding puzzle game, taken over from the
-Pillowfort v21 export on 2026-12-10. Spec and phase plan:
-`~/workspace/zingplay/station-rush-dev-master-prompt.md`.
+## Stack
+TypeScript strict + Three.js + Vite; Capacitor Android wrapper.
+No game engine, no React. Tapsell Plus ads, Poolakey (Bazaar IAP).
 
-## Run
-```sh
+## Run / build
+```bash
 npm install
-npm run dev        # dev server (Vite)
-npm run build      # production build -> dist/
-npm run preview    # serve production build
-npm run typecheck  # tsc --noEmit (strict)
-node qa/phase0/smoke.mjs   # Phase 0 smoke test (needs a build first)
+npm run dev          # web dev
+npm run build        # web build -> dist/
+npx tsc --noEmit     # typecheck (must be 0 errors)
+npm run cap:sync     # build + sync android
+cd android && ./gradlew assembleDebug   # debug APK
 ```
+Release signing: create keystore locally, `android/key.properties`
+(gitignored, never commit). Bazaar RSA public key + Tapsell keys live in
+`android/app/src/main/res/values/monetisation.xml`.
 
-Layout: `src/` game code (stationScene.ts = 3D scene, ui.ts = DOM UI,
-main.ts = logic, levels.ts = 90-level table, platform.ts = save layer),
-`public/assets/` models/audio/fonts/textures, `qa/` phase QA evidence.
-Save: localStorage envelope `station_rush_save_v1` (+ `.backup` /
-`.corrupt.*` safety copies) — see `src/platform.ts`.
+## Layout
+- `src/main.ts` bootstrap/screens/economy wiring, `src/stationScene.ts`
+  3D lot/queue/bays/gameplay, `src/ui.ts` + `src/ui-system.css` UI,
+  `src/levels.ts` 90-level table + economy prices, `src/audio.ts`
+  pre-rendered SFX, `src/perks.ts` collection perks, `src/native/`
+  Tapsell/Poolakey/lifecycle bridges, `src/splash.ts`, `src/landmarks.ts`.
+- `public/` sprites/fonts/audio. `qa/<phase>/` master-prompt + README +
+  harness per phase (binary evidence gitignored).
+- `HANDOVER-ANTIGRAVITY.md` — read before changing anything.
